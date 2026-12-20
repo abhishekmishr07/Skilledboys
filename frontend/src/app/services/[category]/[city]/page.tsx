@@ -97,7 +97,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     );
     if (response.ok) {
       const records = await response.json();
-      hasListings = Array.isArray(records) && records.length > 0;
+      hasListings = Array.isArray(records) && records.some((record: any) => record?.isActive !== false);
     }
   } catch {
     // Keep metadata safe if the directory API is temporarily unavailable.
@@ -158,7 +158,7 @@ export default async function ServiceCityPage({ params }: PageProps) {
     if (res.ok) {
       const data = await res.json();
       if (Array.isArray(data)) {
-        workers = data;
+        workers = data.filter((worker: any) => worker?.isActive !== false);
       }
     }
   } catch (err) {
