@@ -17,7 +17,6 @@ import {
   Clock,
   Briefcase,
   ShieldCheck,
-  CheckCircle2,
   Calendar,
   Share2,
 } from "lucide-react";
@@ -81,11 +80,6 @@ export default function WorkerProfilePage({ params }: WorkerPageProps) {
   const displayExperience = typeof worker.experience === "number" && worker.experience > 0
     ? `${worker.experience} Years`
     : "Not provided";
-
-  const whatsappClean = phoneNumber.replace(/^\+?91/, "");
-  const whatsappUrl = `https://wa.me/91${whatsappClean}?text=${encodeURIComponent(
-    `Hi ${worker.name}, I found your profile on SkilledBoys. Are you available for a ${worker.category} service in ${worker.location}?`
-  )}`;
 
   const handleShare = () => {
     if (typeof window !== "undefined") {
