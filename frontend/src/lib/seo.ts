@@ -37,12 +37,6 @@ export function generateOrganizationSchema() {
       url: "https://portfolio-abhishek-nu.vercel.app/",
     },
     foundingDate: "2025",
-    address: {
-      "@type": "PostalAddress",
-      addressLocality: "Greater Noida",
-      addressRegion: "Uttar Pradesh",
-      addressCountry: "IN",
-    },
     contactPoint: [
       {
         "@type": "ContactPoint",
@@ -52,10 +46,6 @@ export function generateOrganizationSchema() {
         areaServed: "IN",
         availableLanguage: ["English", "Hindi"],
       },
-    ],
-    sameAs: [
-      "https://wa.me/8176033198",
-      "https://portfolio-abhishek-nu.vercel.app/",
     ],
   };
 }
@@ -78,7 +68,7 @@ export function generateWebSiteSchema() {
 }
 
 /**
- * LocalBusiness / ProfessionalService Schema for Local SEO
+ * Service schema for service and city landing pages
  */
 export function generateLocalBusinessSchema({
   name = "SkilledBoys Local Service Network",
