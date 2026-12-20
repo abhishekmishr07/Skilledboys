@@ -126,7 +126,7 @@ export default async function ServiceCategoryPage({ params }: PageProps) {
     name: `${categoryTitle} Services Network`,
     category: categoryTitle,
     city: "Delhi NCR",
-    description: `Hire top verified ${categoryTitle.toLowerCase()}s across Delhi NCR with zero platform fee. Direct WhatsApp and call booking.`,
+    description: `Browse ${categoryTitle.toLowerCase()} profiles across Delhi NCR and contact professionals directly to confirm service details.`,
   });
 
   return (
@@ -280,7 +280,7 @@ export default async function ServiceCategoryPage({ params }: PageProps) {
                         <span className="text-gray-400">Status:</span>
                         <span className="font-semibold text-emerald-600 flex items-center gap-1">
                           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                          Available
+                          Listed
                         </span>
                       </div>
                     </div>
