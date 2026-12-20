@@ -75,13 +75,33 @@ const CITY_DETAILS: Record<
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { category, city } = await params;
-  const categoryTitle = slugToTitle(category);
+  const matchedCategory = CATEGORIES.find(
+    (item) => item.id.toLowerCase() === category.toLowerCase() ||
+      item.category.toLowerCase() === category.toLowerCase()
+  );
   const cityInfo = CITY_DETAILS[city.toLowerCase()];
-  const cityName = cityInfo ? cityInfo.name : slugToTitle(city);
+  if (!matchedCategory || !cityInfo) {
+    return { title: "Service not found | SkilledBoys", robots: { index: false, follow: true } };
+  }
+  const categoryTitle = matchedCategory.category;
+  const cityName = cityInfo.name;
 
-  const title = `Best ${categoryTitle}s in ${cityName} | Verified Local Experts`;
-  const description = `Looking for trusted ${categoryTitle.toLowerCase()} services in ${cityName}? Find verified local professionals for same-day home visits. Direct calling with 0% commission on SkilledBoys.`;
+  const title = `${categoryTitle} in ${cityName} | Find Local Professionals`;
+  const description = `Find local ${categoryTitle.toLowerCase()} professionals in ${cityName}. Compare available profiles and contact professionals directly through SkilledBoys.`;
   const canonicalUrl = `${SITE_URL}/services/${category}/${city}`;
+  let hasListings = false;
+  try {
+    const response = await fetch(
+      `https://skilledboys.onrender.com/api/workers?category=${encodeURIComponent(categoryTitle)}&location=${encodeURIComponent(cityName)}`,
+      { next: { revalidate: 300 } }
+    );
+    if (response.ok) {
+      const records = await response.json();
+      hasListings = Array.isArray(records) && records.length > 0;
+    }
+  } catch {
+    // Keep metadata safe if the directory API is temporarily unavailable.
+  }
 
   return {
     title,
@@ -97,6 +117,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     alternates: {
       canonical: canonicalUrl,
     },
+    robots: { index: hasListings, follow: true },
     openGraph: {
       title,
       description,
@@ -116,20 +137,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function ServiceCityPage({ params }: PageProps) {
   const { category, city } = await params;
-  const categoryTitle = slugToTitle(category);
-  const cityInfo = CITY_DETAILS[city.toLowerCase()] || {
-    name: slugToTitle(city),
-    state: "Delhi NCR",
-    popularAreas: ["Main City Area", "Sector Hubs", "Residential Enclaves"],
-  };
-  const cityName = cityInfo.name;
-
-  // Matching category from constants
   const matchedCategory = CATEGORIES.find(
-    (c) =>
-      c.category.toLowerCase() === category.toLowerCase() ||
-      c.id.toLowerCase() === category.toLowerCase()
+    (item) => item.id.toLowerCase() === category.toLowerCase() ||
+      item.category.toLowerCase() === category.toLowerCase()
   );
+  const cityInfo = CITY_DETAILS[city.toLowerCase()];
+  if (!matchedCategory || !cityInfo) notFound();
+  const categoryTitle = matchedCategory.category;
+  const cityName = cityInfo.name;
 
   // Fetch live workers for this category and location
   let workers: any[] = [];
@@ -171,7 +186,7 @@ export default async function ServiceCityPage({ params }: PageProps) {
       answer: `Search on SkilledBoys, select your preferred ${categoryTitle.toLowerCase()} in ${cityName}, check their experience and rating, and call them directly or message them on WhatsApp with zero intermediary fees.`,
     },
     {
-      question: `Are there any commission or booking charges for ${categoryTitle.toLowerCase()} services in ${cityName}?`,
+      question: `Are there any booking charges for ${categoryTitle.toLowerCase()} services in ${cityName}?`,
       answer: `No. SkilledBoys is completely free for customers. You negotiate and pay the service professional directly with 100% transparency.`,
     },
     {
@@ -181,8 +196,8 @@ export default async function ServiceCityPage({ params }: PageProps) {
       )} and adjacent residential neighborhoods.`,
     },
     {
-      question: `Can I get emergency same-day ${categoryTitle.toLowerCase()} service in ${cityName}?`,
-      answer: `Yes. Look for professionals marked "Available Now" with live working status for immediate response and emergency visits.`,
+      question: `How can I confirm ${categoryTitle.toLowerCase()} availability in ${cityName}?`,
+      answer: `Availability depends on each professional. Contact the listed professional directly to confirm timing and emergency availability.`,
     },
   ];
 
@@ -236,15 +251,15 @@ export default async function ServiceCityPage({ params }: PageProps) {
           <div className="max-w-3xl space-y-4">
             <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-purple-100 text-brand-700 text-xs font-bold uppercase tracking-wider">
               <Sparkles className="h-3.5 w-3.5" />
-              <span>Verified Local Service • {cityName}</span>
+              <span>Local Service Listings • {cityName}</span>
             </div>
 
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-gray-900 tracking-tight leading-tight">
-              Best Verified {categoryTitle} in {cityName}
+              Find {categoryTitle} Professionals in {cityName}
             </h1>
 
             <p className="text-gray-600 text-base sm:text-lg leading-relaxed">
-              Find reliable, background-verified {categoryTitle.toLowerCase()} professionals across {cityName}. 
+              Find reliable, local {categoryTitle.toLowerCase()} professionals across {cityName}. 
               Connect directly on call or WhatsApp with zero middleman commissions and clear, upfront pricing.
             </p>
 
@@ -274,7 +289,7 @@ export default async function ServiceCityPage({ params }: PageProps) {
                 Available {categoryTitle}s in {cityName}
               </h2>
               <p className="text-gray-500 text-xs sm:text-sm mt-0.5">
-                Showing {workers.length} active verified professionals serving {cityName}.
+                {workers.length} professionals currently listed for {cityName}.
               </p>
             </div>
             <Link
@@ -293,7 +308,7 @@ export default async function ServiceCityPage({ params }: PageProps) {
                 Looking for a {categoryTitle} in {cityName}?
               </h3>
               <p className="text-sm text-gray-500 max-w-md mx-auto mb-6">
-                We have verified experts on standby across neighboring sectors. Click below to browse all nearby service providers.
+                No professionals are currently listed for this exact service and city. You can browse the wider directory for nearby options.
               </p>
               <Link
                 href={`/find-workers?category=${encodeURIComponent(categoryTitle)}`}
@@ -324,12 +339,14 @@ export default async function ServiceCityPage({ params }: PageProps) {
                         </p>
                       </div>
 
-                      <div className="flex items-center gap-1 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200/60">
-                        <Star className="h-3 w-3 text-amber-500 fill-amber-500" />
-                        <span className="text-xs font-bold text-amber-900">
-                          {w.rating || 4.8}
-                        </span>
-                      </div>
+                      {typeof w.rating === "number" && Number.isFinite(w.rating) && w.rating >= 1 && w.rating <= 5 ? (
+                        <div className="flex items-center gap-1 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200/60">
+                          <Star className="h-3 w-3 text-amber-500 fill-amber-500" />
+                          <span className="text-xs font-bold text-amber-900">
+                            {w.rating.toFixed(1)}{typeof w.ratingCount === "number" && w.ratingCount > 0 ? ` (${w.ratingCount})` : ""}
+                          </span>
+                        </div>
+                      ) : null}
                     </div>
 
                     <div className="space-y-1.5 text-xs text-gray-600 mb-5 pt-3 border-t border-gray-100">
@@ -349,7 +366,7 @@ export default async function ServiceCityPage({ params }: PageProps) {
                         <span className="text-gray-400">Status:</span>
                         <span className="font-semibold text-emerald-600 flex items-center gap-1">
                           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                          Available in {cityName}
+                          Listed professional
                         </span>
                       </div>
                     </div>
@@ -362,13 +379,15 @@ export default async function ServiceCityPage({ params }: PageProps) {
                     >
                       View Profile
                     </Link>
+                    {(w.phone || w.number) && (
                     <a
-                      href={`tel:${w.phone || w.number || "8176033198"}`}
+                      href={`tel:${w.phone || w.number}`}
                       className="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs text-center inline-flex items-center justify-center gap-1 transition"
                     >
                       <PhoneCall className="h-3 w-3" />
                       <span>Call Now</span>
                     </a>
+                    )}
                   </div>
                 </div>
               ))}
@@ -379,10 +398,10 @@ export default async function ServiceCityPage({ params }: PageProps) {
         {/* Local Popular Areas Covered in this City */}
         <div className="bg-white rounded-3xl p-8 border border-gray-100 shadow-soft mb-12">
           <h2 className="text-xl font-black text-gray-900 mb-2">
-            Localities Covered in {cityName} for {categoryTitle} Services
+            Popular Areas in {cityName}
           </h2>
           <p className="text-xs text-gray-500 mb-5">
-            Our network of verified service professionals serves residential societies, commercial sectors, and independent homes across:
+            These are well-known local areas. Contact a professional to confirm whether they serve your location:
           </p>
           <div className="flex flex-wrap gap-2.5">
             {cityInfo.popularAreas.map((area) => (
@@ -431,7 +450,7 @@ export default async function ServiceCityPage({ params }: PageProps) {
             Looking for {categoryTitle} in Other Delhi NCR Cities?
           </h2>
           <p className="text-xs text-gray-500 mb-4">
-            SkilledBoys also connects you with top-rated professionals in nearby locations:
+            SkilledBoys also connects you with local professionals in other Delhi NCR locations:
           </p>
           <div className="flex flex-wrap gap-2">
             {Object.entries(CITY_DETAILS)
