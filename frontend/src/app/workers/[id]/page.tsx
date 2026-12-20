@@ -192,7 +192,7 @@ export default function WorkerProfilePage({ params }: WorkerPageProps) {
               </span>
             </div>
             <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-white/60">
-              {worker.startTime || "9:00 AM"} – {worker.endTime || "6:00 PM"}
+              {worker.startTime && worker.endTime ? `${worker.startTime} – ${worker.endTime}` : "Contact to confirm hours"}
             </span>
           </div>
 
@@ -219,7 +219,7 @@ export default function WorkerProfilePage({ params }: WorkerPageProps) {
             <div className="bg-gray-50 rounded-2xl p-4 text-center">
               <div className="text-xs text-gray-500 font-semibold">Est. Rate</div>
               <div className="text-xl font-black text-brand-600 mt-1">
-                ₹{worker.hourlyRate || 299} / hr
+                {typeof worker.hourlyRate === "number" && worker.hourlyRate > 0 ? `₹${worker.hourlyRate} / hr` : "Contact for quote"}
               </div>
             </div>
           </div>
@@ -229,28 +229,17 @@ export default function WorkerProfilePage({ params }: WorkerPageProps) {
             <h3 className="font-bold text-gray-900 text-lg">About Professional</h3>
             <p className="text-gray-600 text-sm leading-relaxed">
               {worker.bio ||
-                `${worker.name} is a dedicated and verified ${worker.category} providing prompt, honest, and high-quality services in ${worker.location}.`}
+                `${worker.name} offers ${worker.category.toLowerCase()} services in ${worker.location}. Contact directly to discuss the work and confirm availability.`}
             </p>
           </div>
 
-          {/* Verification Badges */}
-          <div className="space-y-3 pt-2">
-            <h3 className="font-bold text-gray-900 text-sm">Verified Credentials</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-              <div className="flex items-center gap-2 p-3 bg-purple-50/60 rounded-xl text-brand-900 border border-purple-100">
-                <CheckCircle2 className="h-4 w-4 text-brand-600" />
-                <span>Phone Identity Verified</span>
-              </div>
-              <div className="flex items-center gap-2 p-3 bg-purple-50/60 rounded-xl text-brand-900 border border-purple-100">
-                <CheckCircle2 className="h-4 w-4 text-brand-600" />
-                <span>Local Address Listed</span>
-              </div>
-              <div className="flex items-center gap-2 p-3 bg-purple-50/60 rounded-xl text-brand-900 border border-purple-100">
-                <CheckCircle2 className="h-4 w-4 text-brand-600" />
-                <span>0% Commission Guarantee</span>
-              </div>
+          {/* Verification status is displayed only when the directory record confirms it. */}
+          {worker.isVerified && (
+            <div className="flex items-center gap-2 p-3 bg-purple-50/60 rounded-xl text-brand-900 border border-purple-100">
+              <ShieldCheck className="h-4 w-4 text-brand-600" />
+              <span className="text-sm font-semibold">Profile verified by SkilledBoys</span>
             </div>
-          </div>
+          )}
 
           {/* Contact Action Bar */}
           <div className="pt-6 border-t border-gray-100 flex flex-col sm:flex-row items-center gap-3">
