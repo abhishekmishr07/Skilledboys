@@ -1,4 +1,4 @@
-export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://skilledboys.com";
+export const SITE_URL = "https://skilledboys.com";
 export const SITE_NAME = "SkilledBoys";
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/images/skilledboyslogo1.png`;
 
@@ -73,14 +73,7 @@ export function generateWebSiteSchema() {
     publisher: {
       "@id": `${SITE_URL}/#organization`,
     },
-    potentialAction: {
-      "@type": "SearchAction",
-      target: {
-        "@type": "EntryPoint",
-        urlTemplate: `${SITE_URL}/results?search={search_term_string}`,
-      },
-      "query-input": "required name=search_term_string",
-    },
+
   };
 }
 
@@ -91,7 +84,7 @@ export function generateLocalBusinessSchema({
   name = "SkilledBoys Local Service Network",
   category = "Home Services",
   city = "Delhi NCR",
-  description = "Hire verified electricians, plumbers, carpenters, cooks & cleaners across Delhi NCR. Call or WhatsApp local technicians directly with 0% commission & fair rates.",
+  description = "SkilledBoys helps customers discover local service professionals and contact them directly.",
 }: {
   name?: string;
   category?: string;
@@ -100,49 +93,21 @@ export function generateLocalBusinessSchema({
 }) {
   return {
     "@context": "https://schema.org",
-    "@type": "ProfessionalService",
-    name: `${name} in ${city}`,
+    "@type": "Service",
+    name,
+    serviceType: category,
     description,
     url: SITE_URL,
-    telephone: "+91-8176033198",
-    priceRange: "₹₹",
-    image: `${SITE_URL}/images/skilledboyslogo1.png`,
-    address: {
-      "@type": "PostalAddress",
-      addressLocality: city,
-      addressRegion: "Delhi NCR",
-      addressCountry: "IN",
+    provider: {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: SITE_NAME,
+      url: SITE_URL,
     },
-    geo: {
-      "@type": "GeoCoordinates",
-      latitude: "28.4744",
-      longitude: "77.5040",
+    areaServed: {
+      "@type": "Place",
+      name: city,
     },
-    areaServed: [
-      { "@type": "City", name: "Noida" },
-      { "@type": "City", name: "Greater Noida" },
-      { "@type": "City", name: "Delhi" },
-      { "@type": "City", name: "Gurgaon" },
-      { "@type": "City", name: "Ghaziabad" },
-      { "@type": "City", name: "Faridabad" },
-    ],
-    openingHoursSpecification: [
-      {
-        "@type": "OpeningHoursSpecification",
-        dayOfWeek: [
-          "Monday",
-          "Tuesday",
-          "Wednesday",
-          "Thursday",
-          "Friday",
-          "Saturday",
-          "Sunday",
-        ],
-        opens: "08:00",
-        closes: "21:00",
-      },
-    ],
-    serviceType: category,
   };
 }
 
@@ -188,35 +153,42 @@ export function generateWorkerSchema(worker: {
   category: string;
   location: string;
   rating?: number;
+  ratingCount?: number;
   experience?: number;
   phone?: string;
   id: string;
 }) {
+  const hasValidRating =
+    typeof worker.rating === "number" &&
+    Number.isFinite(worker.rating) &&
+    worker.rating >= 1 &&
+    worker.rating <= 5 &&
+    typeof worker.ratingCount === "number" &&
+    Number.isInteger(worker.ratingCount) &&
+    worker.ratingCount > 0;
+
   return {
     "@context": "https://schema.org",
     "@type": "Person",
     name: worker.name,
-    jobTitle: `Verified ${worker.category}`,
-    telephone: worker.phone ? `+91-${worker.phone}` : "+91-8176033198",
+    jobTitle: worker.category,
+    ...(worker.phone ? { telephone: worker.phone } : {}),
     url: `${SITE_URL}/workers/${worker.id}`,
-    worksFor: {
-      "@id": `${SITE_URL}/#organization`,
-    },
     address: {
       "@type": "PostalAddress",
       addressLocality: worker.location,
       addressCountry: "IN",
     },
-    hasCredential: {
-      "@type": "EducationalOccupationalCredential",
-      name: `${worker.category} Professional Certification & Verification`,
-    },
-    aggregateRating: {
-      "@type": "AggregateRating",
-      ratingValue: worker.rating ? String(worker.rating) : "4.8",
-      bestRating: "5",
-      worstRating: "1",
-      ratingCount: "35",
-    },
+    ...(hasValidRating
+      ? {
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: worker.rating,
+            bestRating: 5,
+            worstRating: 1,
+            ratingCount: worker.ratingCount,
+          },
+        }
+      : {}),
   };
 }
