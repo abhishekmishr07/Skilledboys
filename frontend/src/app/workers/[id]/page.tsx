@@ -84,7 +84,7 @@ export default function WorkerProfilePage({ params }: WorkerPageProps) {
 
   const whatsappClean = phoneNumber.replace(/^\+?91/, "");
   const whatsappUrl = `https://wa.me/91${whatsappClean}?text=${encodeURIComponent(
-    `Hi ${worker.name}, I found your verified profile on SkilledBoys. Are you available for a ${worker.category} service in ${worker.location}?`
+    `Hi ${worker.name}, I found your profile on SkilledBoys. Are you available for a ${worker.category} service in ${worker.location}?`
   )}`;
 
   const handleShare = () => {
