@@ -30,7 +30,7 @@ export function generateOrganizationSchema() {
       caption: "SkilledBoys Logo",
     },
     description:
-      "India's transparent, commission-free platform connecting households with verified local service professionals including electricians, plumbers, carpenters, cooks, cleaners, and painters.",
+      "India's transparent, commission-free platform connecting households with local service professionals including electricians, plumbers, carpenters, cooks, cleaners, and painters.",
     founder: {
       "@type": "Person",
       name: "Abhishek Mishra",
@@ -51,7 +51,7 @@ export function generateOrganizationSchema() {
 }
 
 /**
- * WebSite & SearchAction Schema
+ * WebSite Schema
  */
 export function generateWebSiteSchema() {
   return {
