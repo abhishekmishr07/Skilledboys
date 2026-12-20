@@ -16,11 +16,11 @@ import {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "SkilledBoys: Verified Home Services & Local Experts in Delhi NCR",
+    default: "SkilledBoys | Local Home Services & Professionals in Delhi NCR",
     template: "%s | SkilledBoys",
   },
   description:
-    "Hire verified electricians, plumbers, carpenters, cooks & cleaners across Delhi NCR. Call or WhatsApp local technicians directly with 0% commission & fair rates.",
+    "Find local electricians, plumbers, carpenters, cooks and cleaners across Delhi NCR. Browse professional profiles and connect directly with zero platform commission.",
   keywords: [
     "electrician near me",
     "plumber near me",
@@ -63,7 +63,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "SkilledBoys: Verified Home Services & Local Experts in Delhi NCR",
     description:
-      "Hire verified electricians, plumbers, carpenters, cooks & cleaners across Delhi NCR. Call or WhatsApp local technicians directly with 0% commission & fair rates.",
+      "Find local electricians, plumbers, carpenters, cooks and cleaners across Delhi NCR. Browse professional profiles and connect directly with zero platform commission.",
     url: SITE_URL,
     siteName: SITE_NAME,
     locale: "en_IN",
