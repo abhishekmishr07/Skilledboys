@@ -109,7 +109,7 @@ export default async function ServiceCategoryPage({ params }: PageProps) {
     if (res.ok) {
       const data = await res.json();
       if (Array.isArray(data)) {
-        workers = data;
+        workers = data.filter((worker: any) => worker?.isActive !== false);
       }
     }
   } catch (err) {
