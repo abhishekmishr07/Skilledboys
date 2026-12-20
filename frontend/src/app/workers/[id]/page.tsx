@@ -75,12 +75,12 @@ export default function WorkerProfilePage({ params }: WorkerPageProps) {
   const isFavorited = isFavorite(String(worker._id || worker.id || ""));
   const rawPhone = worker.contact || worker.phone || worker.number || "";
   const cleanPhone = String(rawPhone).replace(/[^\d+]/g, "");
-  const phoneNumber = cleanPhone.length >= 10 ? cleanPhone : "9876543210";
+  const phoneNumber = cleanPhone.length >= 10 ? cleanPhone : "";
   const isWorking = worker.status === "working";
 
-  const displayExperience = (worker.experience && worker.experience > 0)
-    ? worker.experience
-    : Math.max(2, Math.min(22, (worker.age || 28) - 21));
+  const displayExperience = typeof worker.experience === "number" && worker.experience > 0
+    ? `${worker.experience} Years`
+    : "Not provided";
 
   const whatsappClean = phoneNumber.replace(/^\+?91/, "");
   const whatsappUrl = `https://wa.me/91${whatsappClean}?text=${encodeURIComponent(
@@ -137,7 +137,7 @@ export default function WorkerProfilePage({ params }: WorkerPageProps) {
                 <div className="flex items-center gap-3 mt-2 text-xs font-semibold text-gray-500">
                   <span className="flex items-center gap-1 text-amber-500 bg-amber-50 px-2.5 py-0.5 rounded-full">
                     <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-                    {worker.rating ? worker.rating.toFixed(1) : "4.8"} Rating
+                    {typeof worker.rating === "number" && worker.rating >= 1 && worker.rating <= 5 ? `${worker.rating.toFixed(1)} Rating` : "No reviews yet"}
                   </span>
                   <span className="flex items-center gap-1">
                     <MapPin className="h-3.5 w-3.5 text-gray-400" />
@@ -201,7 +201,7 @@ export default function WorkerProfilePage({ params }: WorkerPageProps) {
             <div className="bg-gray-50 rounded-2xl p-4 text-center">
               <div className="text-xs text-gray-500 font-semibold">Experience</div>
               <div className="text-xl font-black text-gray-900 mt-1">
-                {displayExperience} Years
+                {displayExperience}
               </div>
             </div>
             <div className="bg-gray-50 rounded-2xl p-4 text-center">
