@@ -54,7 +54,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   const title = `Find ${categoryTitle} Professionals in Delhi NCR`;
   const description = `Browse local ${categoryTitle.toLowerCase()} profiles across Delhi NCR and contact professionals directly through SkilledBoys.`;
-  const canonicalUrl = `${SITE_URL}/services/${category}`;
+  const canonicalUrl = `${SITE_URL}/services/${matchedCategory.id}`;
 
   return {
     title,
@@ -102,7 +102,7 @@ export default async function ServiceCategoryPage({ params }: PageProps) {
   try {
     const res = await fetch(
       `https://skilledboys.onrender.com/api/workers?category=${encodeURIComponent(
-        matchedCategory ? matchedCategory.category : categoryTitle
+        matchedCategory.category
       )}`,
       { next: { revalidate: 300 } }
     );
@@ -174,12 +174,12 @@ export default async function ServiceCategoryPage({ params }: PageProps) {
             </span>
 
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-gray-900 tracking-tight">
-              Verified {categoryTitle} Services in Delhi NCR
+              {categoryTitle} Services in Delhi NCR
             </h1>
 
             <p className="text-gray-600 text-base sm:text-lg leading-relaxed">
-              Find and hire skilled, verified {categoryTitle.toLowerCase()}s directly. 
-              No third-party commissions, transparent rates, and same-day home visits across Delhi NCR.
+              Browse local {categoryTitle.toLowerCase()} profiles and contact professionals directly. 
+              Customers can contact professionals directly and confirm service availability, pricing and visit timing.
             </p>
           </div>
 
@@ -264,16 +264,16 @@ export default async function ServiceCategoryPage({ params }: PageProps) {
                     </div>
 
                     <div className="space-y-1.5 text-xs text-gray-600 mb-5 pt-3 border-t border-gray-100">
-                      <div className="flex justify-between">
-                        <span className="text-gray-400">Experience:</span>
-                        <span className="font-semibold text-gray-800">
-                          {w.experience ? `${w.experience} yrs` : "Experienced"}
-                        </span>
-                      </div>
+                      {typeof w.experience === "number" && w.experience > 0 && (
+                        <div className="flex justify-between">
+                          <span className="text-gray-400">Experience:</span>
+                          <span className="font-semibold text-gray-800">{w.experience} yrs</span>
+                        </div>
+                      )}
                       <div className="flex justify-between">
                         <span className="text-gray-400">Hours:</span>
                         <span className="font-semibold text-gray-800">
-                          {w.startTime || "09:00"} - {w.endTime || "18:00"}
+                          {w.startTime && w.endTime ? `${w.startTime} - ${w.endTime}` : "Contact to confirm"}
                         </span>
                       </div>
                       <div className="flex justify-between">
@@ -286,7 +286,7 @@ export default async function ServiceCategoryPage({ params }: PageProps) {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2 pt-3 border-t border-gray-100">
+                  <div className="flex flex-wrap gap-2 pt-3 border-t border-gray-100">
                     <Link
                       href={`/workers/${w._id || w.id}`}
                       className="w-full py-2.5 rounded-xl bg-gray-50 hover:bg-gray-100 text-gray-700 font-bold text-xs text-center transition"
