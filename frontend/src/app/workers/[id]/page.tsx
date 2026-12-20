@@ -241,23 +241,31 @@ export default function WorkerProfilePage({ params }: WorkerPageProps) {
             </div>
           )}
 
-          {/* Contact Action Bar */}
+          {/* Contact actions are shown only when a valid phone number exists. */}
           <div className="pt-6 border-t border-gray-100 flex flex-col sm:flex-row items-center gap-3">
-            {phoneNumber && <a
-              href={`tel:${phoneNumber}`}
-              className="w-full sm:flex-1 py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base text-center shadow-lg shadow-emerald-600/20 transition flex items-center justify-center gap-2"
-            >
-              <Phone className="h-5 w-5" />
-              <span>Call Professional Now ({phoneNumber})</span>
-            </a>
-            <a
-              href={`https://wa.me/91${phoneNumber.replace(/\D/g, "")}`}
-              target="_blank"
-              rel="noreferrer"
-              className="w-full sm:w-auto px-6 py-4 rounded-2xl bg-gray-900 hover:bg-gray-800 text-white font-bold text-sm text-center transition"
-            >
-              WhatsApp
-            </a>}
+            {phoneNumber ? (
+              <>
+                <a
+                  href={`tel:${phoneNumber}`}
+                  className="w-full sm:flex-1 py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base text-center shadow-lg shadow-emerald-600/20 transition flex items-center justify-center gap-2"
+                >
+                  <Phone className="h-5 w-5" />
+                  <span>Call Professional Now ({phoneNumber})</span>
+                </a>
+                <a
+                  href={`https://wa.me/91${phoneNumber.replace(/\\D/g, "")}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="w-full sm:w-auto px-6 py-4 rounded-2xl bg-gray-900 hover:bg-gray-800 text-white font-bold text-sm text-center transition"
+                >
+                  WhatsApp
+                </a>
+              </>
+            ) : (
+              <p className="text-sm text-gray-500">
+                Contact details are not available for this profile yet.
+              </p>
+            )}
           </div>
 
         </div>
