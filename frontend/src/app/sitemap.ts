@@ -1,127 +1,83 @@
 import { MetadataRoute } from "next";
-import { CATEGORIES, CITIES } from "@/lib/constants";
+import { CATEGORIES } from "@/lib/constants";
+import { SITE_URL } from "@/lib/seo";
 
-const CORE_CATEGORIES = [
-  "electrician",
-  "plumber",
-  "cleaner",
-  "carpenter",
-  "cook",
-  "driver",
-  "maid",
-  "painter",
-  "labour",
-  "gardener",
+const CORE_ROUTES = [
+  { path: "/", priority: 1, changeFrequency: "weekly" as const },
+  { path: "/categories", priority: 0.9, changeFrequency: "weekly" as const },
+  { path: "/areas", priority: 0.8, changeFrequency: "weekly" as const },
+  { path: "/about", priority: 0.6, changeFrequency: "monthly" as const },
+  { path: "/contact", priority: 0.6, changeFrequency: "monthly" as const },
 ];
 
-const TARGET_CITIES = [
-  "noida",
-  "greater-noida",
-  "delhi",
-  "gurgaon",
-  "ghaziabad",
-  "faridabad",
-];
+const CITY_SLUGS: Record<string, string> = {
+  noida: "noida",
+  "greater noida": "greater-noida",
+  "greater-noida": "greater-noida",
+  delhi: "delhi",
+  gurgaon: "gurgaon",
+  gurugram: "gurgaon",
+  ghaziabad: "ghaziabad",
+  faridabad: "faridabad",
+};
+
+function toSlug(value: string): string {
+  return value.trim().toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://skilledboys.com";
   const now = new Date();
-
-  // 1. Core Pages
-  const staticRoutes: MetadataRoute.Sitemap = [
-    {
-      url: `${siteUrl}`,
-      lastModified: now,
-      changeFrequency: "daily",
-      priority: 1.0,
-    },
-    {
-      url: `${siteUrl}/find-workers`,
-      lastModified: now,
-      changeFrequency: "daily",
-      priority: 0.95,
-    },
-    {
-      url: `${siteUrl}/categories`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 0.9,
-    },
-    {
-      url: `${siteUrl}/areas`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 0.9,
-    },
-    {
-      url: `${siteUrl}/about`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.7,
-    },
-    {
-      url: `${siteUrl}/contact`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.7,
-    },
-    {
-      url: `${siteUrl}/worker-register`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${siteUrl}/worker-login`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.6,
-    },
-  ];
-
-  // 2. Service Category Landing Pages
-  const categoryRoutes: MetadataRoute.Sitemap = CATEGORIES.map((cat) => ({
-    url: `${siteUrl}/services/${encodeURIComponent(cat.category.toLowerCase().replace(/\s+/g, "-"))}`,
+  const staticRoutes: MetadataRoute.Sitemap = CORE_ROUTES.map((route) => ({
+    url: `${SITE_URL}${route.path}`,
     lastModified: now,
-    changeFrequency: "weekly",
-    priority: 0.85,
+    changeFrequency: route.changeFrequency,
+    priority: route.priority,
   }));
 
-  // 3. Local High-Intent Service-in-City SEO Pages (Delhi NCR Focus)
-  const localServiceRoutes: MetadataRoute.Sitemap = [];
-  for (const cat of CORE_CATEGORIES) {
-    for (const city of TARGET_CITIES) {
-      localServiceRoutes.push({
-        url: `${siteUrl}/services/${cat}/${city}`,
-        lastModified: now,
-        changeFrequency: "weekly",
-        priority: 0.8,
-      });
-    }
-  }
+  const categoryRoutes: MetadataRoute.Sitemap = CATEGORIES.map((category) => ({
+    url: `${SITE_URL}/services/${toSlug(category.id || category.category)}`,
+    changeFrequency: "weekly",
+    priority: 0.75,
+  }));
 
-  // 4. Dynamic Live Worker Profiles (Fetched from Render Backend)
+  // Include city/service pages only when the live directory contains a matching professional.
+  let localServiceRoutes: MetadataRoute.Sitemap = [];
   let workerRoutes: MetadataRoute.Sitemap = [];
+
   try {
-    const res = await fetch("https://skilledboys.onrender.com/api/workers", {
+    const response = await fetch("https://skilledboys.onrender.com/api/workers", {
       next: { revalidate: 3600 },
     });
-    if (res.ok) {
-      const workers = await res.json();
+
+    if (response.ok) {
+      const workers: Array<Record<string, unknown>> = await response.json();
       if (Array.isArray(workers)) {
-        workerRoutes = workers
-          .filter((w) => w._id || w.id)
-          .slice(0, 500)
-          .map((w) => ({
-            url: `${siteUrl}/workers/${w._id || w.id}`,
-            lastModified: w.updatedAt ? new Date(w.updatedAt) : now,
-            changeFrequency: "daily",
-            priority: 0.75,
-          }));
+        const combinations = new Set<string>();
+
+        for (const worker of workers) {
+          const category = typeof worker.category === "string" ? toSlug(worker.category) : "";
+          const location = typeof worker.location === "string" ? CITY_SLUGS[worker.location.trim().toLowerCase()] : undefined;
+          const id = worker._id || worker.id;
+
+          if (category && location) combinations.add(`${category}/${location}`);
+          if (typeof id === "string" || typeof id === "number") {
+            workerRoutes.push({
+              url: `${SITE_URL}/workers/${encodeURIComponent(String(id))}`,
+              changeFrequency: "weekly",
+              priority: 0.65,
+            });
+          }
+        }
+
+        localServiceRoutes = Array.from(combinations).map((combination) => ({
+          url: `${SITE_URL}/services/${combination}`,
+          changeFrequency: "weekly",
+          priority: 0.8,
+        }));
       }
     }
-  } catch (err) {
-    console.warn("Sitemap: Failed to fetch live workers for sitemap generation, continuing without them:", err);
+  } catch (error) {
+    console.warn("Sitemap: unable to load live directory records.", error);
   }
 
   return [...staticRoutes, ...categoryRoutes, ...localServiceRoutes, ...workerRoutes];
