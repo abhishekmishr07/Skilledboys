@@ -183,7 +183,7 @@ export default async function ServiceCityPage({ params }: PageProps) {
   const faqs = [
     {
       question: `How do I find a ${categoryTitle.toLowerCase()} in ${cityName}?`,
-      answer: `Search on SkilledBoys, select your preferred ${categoryTitle.toLowerCase()} in ${cityName}, check their experience and rating, and call them directly or message them on WhatsApp with zero intermediary fees.`,
+      answer: `Search on SkilledBoys, select your preferred ${categoryTitle.toLowerCase()} in ${cityName}, review the available profile details and contact them directly or message them on WhatsApp with zero intermediary fees.`,
     },
     {
       question: `Are there any booking charges for ${categoryTitle.toLowerCase()} services in ${cityName}?`,
