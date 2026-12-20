@@ -25,7 +25,7 @@ export async function generateMetadata({
       const workers = await res.json();
       if (Array.isArray(workers)) {
         const worker = workers.find((w) => w._id === id || w.id === id);
-        if (worker) {
+        if (worker && worker.isActive !== false) {
           const verificationLabel = worker.isVerified ? "Verified " : "";
           const title = `${worker.name} – ${verificationLabel}${worker.category} in ${worker.location}`;
           const experienceText = typeof worker.experience === "number" && worker.experience > 0
