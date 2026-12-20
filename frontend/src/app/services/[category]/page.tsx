@@ -43,10 +43,17 @@ const NCR_CITIES = [
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { category } = await params;
-  const categoryTitle = slugToTitle(category);
+  const matchedCategory = CATEGORIES.find(
+    (item) => item.id.toLowerCase() === category.toLowerCase() ||
+      item.category.toLowerCase() === category.toLowerCase()
+  );
+  if (!matchedCategory) {
+    return { title: "Service not found | SkilledBoys", robots: { index: false, follow: true } };
+  }
+  const categoryTitle = matchedCategory.category;
 
-  const title = `Top Verified ${categoryTitle}s in Delhi NCR`;
-  const description = `Find verified local ${categoryTitle.toLowerCase()} professionals in Noida, Greater Noida, Ghaziabad, Delhi and Gurgaon. Direct calling with zero commission on SkilledBoys.`;
+  const title = `Find ${categoryTitle} Professionals in Delhi NCR`;
+  const description = `Browse local ${categoryTitle.toLowerCase()} profiles across Delhi NCR and contact professionals directly through SkilledBoys.`;
   const canonicalUrl = `${SITE_URL}/services/${category}`;
 
   return {
@@ -82,13 +89,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function ServiceCategoryPage({ params }: PageProps) {
   const { category } = await params;
-  const categoryTitle = slugToTitle(category);
-
   const matchedCategory = CATEGORIES.find(
     (c) =>
       c.category.toLowerCase() === category.toLowerCase() ||
       c.id.toLowerCase() === category.toLowerCase()
   );
+
+  if (!matchedCategory) notFound();
+  const categoryTitle = matchedCategory.category;
 
   let workers: any[] = [];
   try {
@@ -199,10 +207,10 @@ export default async function ServiceCategoryPage({ params }: PageProps) {
           <div className="flex items-center justify-between mb-6">
             <div>
               <h2 className="text-2xl font-black text-gray-900 tracking-tight">
-                Top Rated {categoryTitle}s
+                {categoryTitle} Professionals
               </h2>
               <p className="text-gray-500 text-xs sm:text-sm mt-0.5">
-                {workers.length} active verified professionals ready to assist you.
+                {workers.length} professionals currently listed in the directory.
               </p>
             </div>
           </div>
@@ -214,7 +222,7 @@ export default async function ServiceCategoryPage({ params }: PageProps) {
                 Looking for a {categoryTitle}?
               </h3>
               <p className="text-sm text-gray-500 max-w-md mx-auto mb-6">
-                Browse our complete worker directory to find available professionals across all nearby cities.
+                No profiles are currently listed for this category. Check the directory for other local professionals.
               </p>
               <Link
                 href="/find-workers"
@@ -245,12 +253,14 @@ export default async function ServiceCategoryPage({ params }: PageProps) {
                         </p>
                       </div>
 
-                      <div className="flex items-center gap-1 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200/60">
-                        <Star className="h-3 w-3 text-amber-500 fill-amber-500" />
-                        <span className="text-xs font-bold text-amber-900">
-                          {w.rating || 4.8}
-                        </span>
-                      </div>
+                      {typeof w.rating === "number" && Number.isFinite(w.rating) && w.rating >= 1 && w.rating <= 5 ? (
+                        <div className="flex items-center gap-1 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200/60">
+                          <Star className="h-3 w-3 text-amber-500 fill-amber-500" />
+                          <span className="text-xs font-bold text-amber-900">
+                            {w.rating.toFixed(1)}{typeof w.ratingCount === "number" && w.ratingCount > 0 ? ` (${w.ratingCount})` : ""}
+                          </span>
+                        </div>
+                      ) : null}
                     </div>
 
                     <div className="space-y-1.5 text-xs text-gray-600 mb-5 pt-3 border-t border-gray-100">
@@ -283,13 +293,15 @@ export default async function ServiceCategoryPage({ params }: PageProps) {
                     >
                       View Profile
                     </Link>
+                    {(w.phone || w.number) && (
                     <a
-                      href={`tel:${w.phone || w.number || "8176033198"}`}
+                      href={`tel:${w.phone || w.number}`}
                       className="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs text-center inline-flex items-center justify-center gap-1 transition"
                     >
                       <PhoneCall className="h-3 w-3" />
                       <span>Call Now</span>
                     </a>
+                    )}
                   </div>
                 </div>
               ))}
