@@ -61,7 +61,7 @@ export const metadata: Metadata = {
     apple: "/images/skilledboyslogo1.png",
   },
   openGraph: {
-    title: "SkilledBoys: Verified Home Services & Local Experts in Delhi NCR",
+    title: "SkilledBoys | Local Home Services & Professionals in Delhi NCR",
     description:
       "Find local electricians, plumbers, carpenters, cooks and cleaners across Delhi NCR. Browse professional profiles and connect directly with zero platform commission.",
     url: SITE_URL,
@@ -73,7 +73,7 @@ export const metadata: Metadata = {
         url: DEFAULT_OG_IMAGE,
         width: 1200,
         height: 630,
-        alt: "SkilledBoys - Verified Home Services & Local Experts in Delhi NCR",
+        alt: "SkilledBoys - Local Home Services & Professionals in Delhi NCR",
       },
     ],
   },
@@ -81,7 +81,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "SkilledBoys: Verified Home Services & Local Experts in Delhi NCR",
     description:
-      "Hire verified electricians, plumbers, carpenters, cooks & cleaners across Delhi NCR. Call or WhatsApp local technicians directly with 0% commission & fair rates.",
+      "Find local electricians, plumbers, carpenters, cooks and cleaners across Delhi NCR. Browse professional profiles and connect directly with zero platform commission.",
     images: [DEFAULT_OG_IMAGE],
     creator: "@skilledboys",
   },
