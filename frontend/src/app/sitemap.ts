@@ -66,7 +66,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           const location = locationEntry?.[1];
           const id = worker._id || worker.id;
 
-          if (category && location) combinations.add(`${category}/${location}`);
+          if (worker.isActive !== false && category && location) combinations.add(`${category}/${location}`);
           if (worker.isActive !== false && (typeof id === "string" || typeof id === "number")) {
             workerRoutes.push({
               url: `${SITE_URL}/workers/${encodeURIComponent(String(id))}`,
