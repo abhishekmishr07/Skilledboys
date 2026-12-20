@@ -88,7 +88,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   const title = `${categoryTitle} in ${cityName} | Find Local Professionals`;
   const description = `Find local ${categoryTitle.toLowerCase()} professionals in ${cityName}. Compare available profiles and contact professionals directly through SkilledBoys.`;
-  const canonicalUrl = `${SITE_URL}/services/${category}/${city}`;
+  const canonicalUrl = `${SITE_URL}/services/${matchedCategory.id}/${city.toLowerCase()}`;
   let hasListings = false;
   try {
     const response = await fetch(
@@ -151,7 +151,7 @@ export default async function ServiceCityPage({ params }: PageProps) {
   try {
     const res = await fetch(
       `https://skilledboys.onrender.com/api/workers?category=${encodeURIComponent(
-        matchedCategory ? matchedCategory.category : categoryTitle
+        matchedCategory.category
       )}&location=${encodeURIComponent(cityName)}`,
       { next: { revalidate: 300 } }
     );
@@ -177,12 +177,12 @@ export default async function ServiceCityPage({ params }: PageProps) {
     name: `${categoryTitle} Services in ${cityName}`,
     category: categoryTitle,
     city: cityName,
-    description: `Connect directly with verified ${categoryTitle.toLowerCase()} professionals in ${cityName}. Same-day visit, direct WhatsApp/call, and zero platform commission.`,
+    description: `Find local ${categoryTitle.toLowerCase()} professionals in ${cityName} and contact them directly to confirm service details and availability.`,
   });
 
   const faqs = [
     {
-      question: `How do I hire a verified ${categoryTitle.toLowerCase()} in ${cityName}?`,
+      question: `How do I find a ${categoryTitle.toLowerCase()} in ${cityName}?`,
       answer: `Search on SkilledBoys, select your preferred ${categoryTitle.toLowerCase()} in ${cityName}, check their experience and rating, and call them directly or message them on WhatsApp with zero intermediary fees.`,
     },
     {
@@ -190,10 +190,8 @@ export default async function ServiceCityPage({ params }: PageProps) {
       answer: `No. SkilledBoys is completely free for customers. You negotiate and pay the service professional directly with 100% transparency.`,
     },
     {
-      question: `Which sectors and areas of ${cityName} are covered?`,
-      answer: `SkilledBoys covers all key localities in ${cityName} including ${cityInfo.popularAreas.join(
-        ", "
-      )} and adjacent residential neighborhoods.`,
+      question: `Which areas are in ${cityName}?`,
+      answer: `Popular areas in ${cityName} include ${cityInfo.popularAreas.join(", ")}. Contact a listed professional to confirm whether they serve your locality.`,
     },
     {
       question: `How can I confirm ${categoryTitle.toLowerCase()} availability in ${cityName}?`,
@@ -293,7 +291,7 @@ export default async function ServiceCityPage({ params }: PageProps) {
               </p>
             </div>
             <Link
-              href={`/results?category=${encodeURIComponent(categoryTitle)}&location=${encodeURIComponent(cityName)}`}
+              href={`/find-workers?category=${encodeURIComponent(categoryTitle)}&location=${encodeURIComponent(cityName)}`}
               className="text-xs font-bold text-brand-600 hover:text-brand-700 inline-flex items-center gap-1"
             >
               <span>View full directory</span>
@@ -308,7 +306,7 @@ export default async function ServiceCityPage({ params }: PageProps) {
                 Looking for a {categoryTitle} in {cityName}?
               </h3>
               <p className="text-sm text-gray-500 max-w-md mx-auto mb-6">
-                No professionals are currently listed for this exact service and city. You can browse the wider directory for nearby options.
+                There are no profiles listed for this service and city right now. Browse the directory for other options.
               </p>
               <Link
                 href={`/find-workers?category=${encodeURIComponent(categoryTitle)}`}
@@ -350,16 +348,16 @@ export default async function ServiceCityPage({ params }: PageProps) {
                     </div>
 
                     <div className="space-y-1.5 text-xs text-gray-600 mb-5 pt-3 border-t border-gray-100">
-                      <div className="flex justify-between">
-                        <span className="text-gray-400">Experience:</span>
-                        <span className="font-semibold text-gray-800">
-                          {w.experience ? `${w.experience} yrs` : "Experienced"}
-                        </span>
-                      </div>
+                      {typeof w.experience === "number" && w.experience > 0 && (
+                        <div className="flex justify-between">
+                          <span className="text-gray-400">Experience:</span>
+                          <span className="font-semibold text-gray-800">{w.experience} yrs</span>
+                        </div>
+                      )}
                       <div className="flex justify-between">
                         <span className="text-gray-400">Available Hours:</span>
                         <span className="font-semibold text-gray-800">
-                          {w.startTime || "09:00"} - {w.endTime || "18:00"}
+                          {w.startTime && w.endTime ? `${w.startTime} - ${w.endTime}` : "Contact to confirm"}
                         </span>
                       </div>
                       <div className="flex justify-between">
@@ -372,7 +370,7 @@ export default async function ServiceCityPage({ params }: PageProps) {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2 pt-3 border-t border-gray-100">
+                  <div className="flex flex-wrap gap-2 pt-3 border-t border-gray-100">
                     <Link
                       href={`/workers/${w._id || w.id}`}
                       className="w-full py-2.5 rounded-xl bg-gray-50 hover:bg-gray-100 text-gray-700 font-bold text-xs text-center transition"
