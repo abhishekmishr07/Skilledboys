@@ -40,6 +40,12 @@ const nextConfig = {
         : 'http://127.0.0.1:5000');
     return [
       {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'www.skilledboys.com' }],
+        destination: 'https://skilledboys.com/:path*',
+        permanent: true,
+      },
+      {
         source: '/api/:path*',
         destination: `${backendUrl.replace(/\/+$/, '')}/api/:path*`,
       },
