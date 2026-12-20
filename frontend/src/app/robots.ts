@@ -13,7 +13,6 @@ export default function robots(): MetadataRoute.Robots {
         "/worker-dashboard/*",
         "/api/",
         "/api/*",
-        "/worker-login",
       ],
     },
     sitemap: `${SITE_URL}/sitemap.xml`,
