@@ -53,12 +53,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         const combinations = new Set<string>();
 
         for (const worker of workers) {
-          const category = typeof worker.category === "string" ? toSlug(worker.category) : "";
-          const location = typeof worker.location === "string" ? CITY_SLUGS[worker.location.trim().toLowerCase()] : undefined;
+          const workerCategory = typeof worker.category === "string" ? worker.category.trim().toLowerCase() : "";
+          const matchedCategory = CATEGORIES.find(
+            (item) => item.category.toLowerCase() === workerCategory || item.id === toSlug(workerCategory)
+          );
+          const category = matchedCategory?.id || "";
+          const rawLocation = typeof worker.location === "string" ? worker.location.trim().toLowerCase() : "";
+          const locationEntry = Object.entries(CITY_SLUGS).find(([cityName]) =>
+            rawLocation === cityName || rawLocation.startsWith(`${cityName},`) ||
+            rawLocation.startsWith(`${cityName} `) || rawLocation.includes(` ${cityName}`)
+          );
+          const location = locationEntry?.[1];
           const id = worker._id || worker.id;
 
           if (category && location) combinations.add(`${category}/${location}`);
-          if (typeof id === "string" || typeof id === "number") {
+          if (worker.isActive !== false && (typeof id === "string" || typeof id === "number")) {
             workerRoutes.push({
               url: `${SITE_URL}/workers/${encodeURIComponent(String(id))}`,
               changeFrequency: "weekly",
