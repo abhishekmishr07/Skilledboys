@@ -55,11 +55,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         for (const worker of workers) {
           const workerCategory = typeof worker.category === "string" ? worker.category.trim().toLowerCase() : "";
           const matchedCategory = CATEGORIES.find(
-            (item) => item.category.toLowerCase() === workerCategory || item.id === toSlug(workerCategory)
+            (item) => item.category.toLowerCase() === workerCategory || item.id === toSlug(workerCategory) || workerCategory.startsWith(item.category.toLowerCase())
           );
           const category = matchedCategory?.id || "";
           const rawLocation = typeof worker.location === "string" ? worker.location.trim().toLowerCase() : "";
-          const locationEntry = Object.entries(CITY_SLUGS).find(([cityName]) =>
+          const locationEntry = Object.entries(CITY_SLUGS).sort(([a], [b]) => b.length - a.length).find(([cityName]) =>
             rawLocation === cityName || rawLocation.startsWith(`${cityName},`) ||
             rawLocation.startsWith(`${cityName} `) || rawLocation.includes(` ${cityName}`)
           );
