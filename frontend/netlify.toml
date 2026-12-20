@@ -14,6 +14,13 @@
   NEXT_PUBLIC_WHATSAPP_NUMBER = "8176033198"
   NEXT_PUBLIC_CONTACT_EMAIL = "skilledboyss@gmail.com"
 
+# Canonical host: redirect www to the apex domain.
+[[redirects]]
+  from = "https://www.skilledboys.com/*"
+  to = "https://skilledboys.com/:splat"
+  status = 301
+  force = true
+
 # Google Sitelink & Legacy URL 301 Permanent Redirects
 [[redirects]]
   from = "/landing"
