@@ -2,6 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
   "redirects": [
+    { "source": "/:path*", "has": [{ "type": "host", "value": "www.skilledboys.com" }], "destination": "https://skilledboys.com/:path*", "permanent": true },
     { "source": "/landing", "destination": "/", "permanent": true },
     { "source": "/landing.html", "destination": "/", "permanent": true },
     { "source": "/skilled-workers-image", "destination": "/", "permanent": true },
