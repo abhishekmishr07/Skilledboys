@@ -53,7 +53,7 @@ export function HeroSection() {
     const params = new URLSearchParams();
     if (selectedCategory) params.append("category", selectedCategory);
     if (selectedLocation) params.append("location", selectedLocation);
-    router.push(`/results${params.toString() ? `?${params.toString()}` : ""}`);
+    router.push(`/find-workers${params.toString() ? `?${params.toString()}` : ""}`);
   };
 
   return (
@@ -88,7 +88,7 @@ export function HeroSection() {
             </h1>
 
             <p className="text-gray-600 text-lg leading-relaxed max-w-xl">
-              Connect with verified local professionals for all everyday home and business needs — in one single click.
+              Discover local service professionals and contact them directly for everyday home and business needs.
               <br />
               <span className="text-gray-800 font-medium italic mt-1 block">
                 &ldquo;काम कोई भी हो, सिर्फ़ एक क्लिक, और हर काम आसान।&rdquo;
@@ -161,7 +161,7 @@ export function HeroSection() {
                   </div>
                   <div>
                     <div className="font-bold text-gray-900 text-sm">I&apos;m a Customer</div>
-                    <div className="text-xs text-gray-500">Find &amp; hire verified pros</div>
+                    <div className="text-xs text-gray-500">Browse local professionals</div>
                   </div>
                 </div>
                 <ArrowRight className="h-4 w-4 text-gray-400 group-hover:text-brand-600 group-hover:translate-x-1 transition" />
@@ -198,7 +198,7 @@ export function HeroSection() {
               <div className="relative z-10 w-full aspect-[16/9] rounded-3xl overflow-hidden shadow-2xl ring-1 ring-purple-100 bg-gray-100">
                 <Image
                   src="/images/hero-team.jpg"
-                  alt="SkilledBoys Verified Local Service Professionals Team in Delhi NCR"
+                  alt="Local service professionals available through SkilledBoys"
                   fill
                   priority
                   sizes="(max-width: 1024px) 100vw, 50vw"
@@ -214,7 +214,7 @@ export function HeroSection() {
                     <div className="min-w-0">
                       <div className="text-xs sm:text-sm font-black text-gray-900 flex items-center gap-1.5 truncate">
                         <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse flex-shrink-0"></span>
-                        Verified Local Pro Network
+                        Local Service Professionals
                       </div>
                       <div className="text-[10px] sm:text-[11px] text-gray-500 mt-0.5 truncate">
                         Electricians, Plumbers, Carpenters, Cooks &amp; Maids
@@ -238,11 +238,6 @@ export function HeroSection() {
                 </div>
               </div>
 
-              {/* Floating Star Badge */}
-              <div className="absolute -top-3 sm:-top-3.5 -right-2 sm:-right-3 z-20 bg-white/95 backdrop-blur-md px-3 sm:px-3.5 py-1.5 rounded-2xl shadow-xl border border-purple-100 flex items-center gap-1.5">
-                <span className="text-amber-500 font-black text-xs sm:text-sm">★ 4.8 / 5.0</span>
-                <span className="text-[10px] sm:text-[11px] text-gray-600 font-semibold">Top Rated</span>
-              </div>
             </div>
           </motion.div>
 
