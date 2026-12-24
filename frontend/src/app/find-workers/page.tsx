@@ -33,7 +33,6 @@ const POPULAR_CITIES = [
 ];
 
 export default function FindWorkersPage() {
-  const searchParams = useSearchParams();
   const [category, setCategory] = useState("");
   const [location, setLocation] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
@@ -64,9 +63,10 @@ export default function FindWorkersPage() {
   }, [loadWorkers]);
 
   useEffect(() => {
-    setCategory(searchParams.get("category") || "");
-    setLocation(searchParams.get("location") || "");
-  }, [searchParams]);
+    const params = new URLSearchParams(window.location.search);
+    setCategory(params.get("category") || "");
+    setLocation(params.get("location") || "");
+  }, []);
 
   // Instant reactive client-side filter
   const filteredWorkers = useMemo(() => {
