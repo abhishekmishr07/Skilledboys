@@ -123,7 +123,7 @@ export default function WorkerProfilePage({ params }: WorkerPageProps) {
                   <h1 className="text-2xl sm:text-3xl font-black text-gray-900">
                     {worker.name}
                   </h1>
-                  <ShieldCheck className="h-5 w-5 text-brand-600" />
+                  {worker.isVerified && <ShieldCheck aria-label="Verified profile" className="h-5 w-5 text-brand-600" />}
                 </div>
                 <p className="text-brand-600 font-bold text-base mt-0.5">
                   {worker.category}
@@ -247,7 +247,7 @@ export default function WorkerProfilePage({ params }: WorkerPageProps) {
                   <span>Call Professional Now ({phoneNumber})</span>
                 </a>
                 <a
-                  href={`https://wa.me/91${phoneNumber.replace(/\\D/g, "")}`}
+                  href={`https://wa.me/${phoneNumber.replace(/\D/g, "").startsWith("91") ? phoneNumber.replace(/\D/g, "") : `91${phoneNumber.replace(/\D/g, "")}`}`}
                   target="_blank"
                   rel="noreferrer"
                   className="w-full sm:w-auto px-6 py-4 rounded-2xl bg-gray-900 hover:bg-gray-800 text-white font-bold text-sm text-center transition"
