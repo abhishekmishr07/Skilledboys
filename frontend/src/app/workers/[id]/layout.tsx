@@ -18,14 +18,12 @@ export async function generateMetadata({
   const { id } = await params;
 
   try {
-    const res = await fetch("https://skilledboys.onrender.com/api/workers", {
+    const res = await fetch(`https://skilledboys.onrender.com/api/workers/${encodeURIComponent(id)}`, {
       next: { revalidate: 300 },
     });
     if (res.ok) {
-      const workers = await res.json();
-      if (Array.isArray(workers)) {
-        const worker = workers.find((w) => w._id === id || w.id === id);
-        if (worker && worker.isActive !== false) {
+      const worker = await res.json();
+      if (worker && worker.isActive !== false) {
           const verificationLabel = worker.isVerified ? "Verified " : "";
           const title = `${worker.name} – ${verificationLabel}${worker.category} in ${worker.location}`;
           const experienceText = typeof worker.experience === "number" && worker.experience > 0
@@ -67,7 +65,6 @@ export async function generateMetadata({
               ],
             },
           };
-        }
       }
     }
   } catch (err) {
@@ -97,14 +94,12 @@ export default async function WorkerProfileLayout({
   ]);
 
   try {
-    const res = await fetch("https://skilledboys.onrender.com/api/workers", {
+    const res = await fetch(`https://skilledboys.onrender.com/api/workers/${encodeURIComponent(id)}`, {
       next: { revalidate: 300 },
     });
     if (res.ok) {
-      const workers = await res.json();
-      if (Array.isArray(workers)) {
-        const worker = workers.find((w) => w._id === id || w.id === id);
-        if (worker) {
+      const worker = await res.json();
+      if (worker) {
           workerSchema = generateWorkerSchema({
             name: worker.name,
             category: worker.category,
@@ -122,7 +117,6 @@ export default async function WorkerProfileLayout({
             { name: `${worker.category} in ${worker.location}`, url: `/find-workers?category=${encodeURIComponent(worker.category)}&location=${encodeURIComponent(worker.location)}` },
             { name: worker.name, url: `/workers/${id}` },
           ]);
-        }
       }
     }
   } catch (e) {
