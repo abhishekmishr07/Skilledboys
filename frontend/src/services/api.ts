@@ -92,13 +92,7 @@ export const api = {
   },
 
   async getWorkerById(id: string | number): Promise<Worker> {
-    const workers = await this.getWorkers();
-    const idStr = String(id);
-    const found = workers.find((w) => w._id === idStr || String(w.id) === idStr);
-    if (!found) {
-      throw new Error("Worker profile not found");
-    }
-    return found;
+    return request<Worker>(`/api/workers/${encodeURIComponent(String(id))}`);
   },
 
   // Worker Auth

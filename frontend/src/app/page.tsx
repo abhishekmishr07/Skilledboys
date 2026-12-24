@@ -1,11 +1,9 @@
 import React from "react";
 import Link from "next/link";
 import { HeroSection } from "@/components/home/HeroSection";
-import { StatsSection } from "@/components/home/StatsSection";
 import { HowItWorks } from "@/components/home/HowItWorks";
 import { CategoryCarousel } from "@/components/home/CategoryCarousel";
 import { RateCardSection } from "@/components/home/RateCardSection";
-import { Testimonials } from "@/components/home/Testimonials";
 import {
   ArrowRight,
   ShieldCheck,
@@ -25,7 +23,7 @@ const HOME_FAQS = [
   {
     question: "How does SkilledBoys work for hiring local experts?",
     answer:
-      "SkilledBoys connects you directly with verified local service professionals like electricians, plumbers, carpenters, cooks, and cleaners. Simply search by service and locality (e.g., Electrician in Noida), browse profiles, and call or message them on WhatsApp directly. No intermediaries, no booking fees.",
+      "SkilledBoys helps you discover local service professionals like electricians, plumbers, carpenters, cooks, and cleaners. Search by service and locality, review available profile details, and contact professionals directly by phone or WhatsApp.",
   },
   {
     question: "Is there any commission or booking fee charged by SkilledBoys?",
@@ -40,12 +38,12 @@ const HOME_FAQS = [
   {
     question: "How are workers verified on SkilledBoys?",
     answer:
-      "Workers provide contact numbers, work experience, skill credentials, and live availability. Ratings and reviews from real local customers keep the community reliable and trustworthy.",
+      "Profile details are provided by the listed professionals. Contact a professional directly to confirm their identity, experience, availability, and service terms before hiring.",
   },
   {
     question: "How can skilled professionals register on SkilledBoys?",
     answer:
-      "Skilled workers can join in under 2 minutes by clicking 'Register as Pro', selecting their trade (Electrician, Plumber, Painter, etc.), entering their service city, and setting their working hours. Registration is completely free.",
+      "Skilled workers can use the registration page to submit their trade and service location. They can then manage their profile and receive direct enquiries from customers.",
   },
 ];
 
@@ -122,9 +120,6 @@ export default function HomePage() {
       {/* Hero Section */}
       <HeroSection />
 
-      {/* Stats Counter Section */}
-      <StatsSection />
-
       {/* How It Works Section */}
       <HowItWorks />
 
@@ -147,7 +142,7 @@ export default function HomePage() {
               A Transparent Marketplace Built on Trust
             </h2>
             <p className="text-purple-200 text-base mt-2">
-              We eliminate third-party agency cuts and connect you directly with hard-working local experts.
+              Explore local service profiles and contact professionals directly without a booking intermediary.
             </p>
           </div>
 
@@ -168,7 +163,7 @@ export default function HomePage() {
               </div>
               <h3 className="text-xl font-bold mb-2">Instant Response</h3>
               <p className="text-purple-200 text-sm leading-relaxed">
-                Emergency leakage or power trip? Our real-time status indicator shows workers who are on duty right now in your area.
+                Need help at home? Search by service and location, then contact a professional to confirm availability.
               </p>
             </div>
 
@@ -178,15 +173,12 @@ export default function HomePage() {
               </div>
               <h3 className="text-xl font-bold mb-2">Empowering Local Pros</h3>
               <p className="text-purple-200 text-sm leading-relaxed">
-                We empower skilled workers with an online presence, verified credentials, and steady direct leads from households.
+                We give skilled workers a place to present their services and receive direct enquiries from households.
               </p>
             </div>
           </div>
         </div>
       </section>
-
-      {/* Testimonials */}
-      <Testimonials />
 
       {/* Local SEO Service Coverage Hub */}
       <section className="py-20 bg-gray-50/70 border-t border-gray-100">
@@ -199,7 +191,7 @@ export default function HomePage() {
               Local Home Services Across Delhi NCR
             </h2>
             <p className="text-gray-500 text-sm sm:text-base mt-2">
-              Quick access to top verified service professionals in your city and nearby neighborhoods.
+              Browse service categories and local professionals in supported cities and nearby neighborhoods.
             </p>
           </div>
 

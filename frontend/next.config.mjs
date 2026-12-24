@@ -47,6 +47,13 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      // Canonical host redirect: www -> apex.
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'www.skilledboys.com' }],
+        destination: 'https://skilledboys.com/:path*',
+        permanent: true,
+      },
       // Legacy landing page redirects (fixes Google sitelink 'Skilled Workers Image')
       {
         source: '/landing',

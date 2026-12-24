@@ -17,7 +17,6 @@ import {
   Clock,
   Briefcase,
   ShieldCheck,
-  CheckCircle2,
   Calendar,
   Share2,
 } from "lucide-react";
@@ -75,17 +74,12 @@ export default function WorkerProfilePage({ params }: WorkerPageProps) {
   const isFavorited = isFavorite(String(worker._id || worker.id || ""));
   const rawPhone = worker.contact || worker.phone || worker.number || "";
   const cleanPhone = String(rawPhone).replace(/[^\d+]/g, "");
-  const phoneNumber = cleanPhone.length >= 10 ? cleanPhone : "9876543210";
+  const phoneNumber = cleanPhone.length >= 10 ? cleanPhone : "";
   const isWorking = worker.status === "working";
 
-  const displayExperience = (worker.experience && worker.experience > 0)
-    ? worker.experience
-    : Math.max(2, Math.min(22, (worker.age || 28) - 21));
-
-  const whatsappClean = phoneNumber.replace(/^\+?91/, "");
-  const whatsappUrl = `https://wa.me/91${whatsappClean}?text=${encodeURIComponent(
-    `Hi ${worker.name}, I found your verified profile on SkilledBoys. Are you available for a ${worker.category} service in ${worker.location}?`
-  )}`;
+  const displayExperience = typeof worker.experience === "number" && worker.experience > 0
+    ? `${worker.experience} Years`
+    : "Not provided";
 
   const handleShare = () => {
     if (typeof window !== "undefined") {
@@ -129,7 +123,7 @@ export default function WorkerProfilePage({ params }: WorkerPageProps) {
                   <h1 className="text-2xl sm:text-3xl font-black text-gray-900">
                     {worker.name}
                   </h1>
-                  <ShieldCheck className="h-5 w-5 text-brand-600" />
+                  {worker.isVerified && <ShieldCheck aria-label="Verified profile" className="h-5 w-5 text-brand-600" />}
                 </div>
                 <p className="text-brand-600 font-bold text-base mt-0.5">
                   {worker.category}
@@ -137,7 +131,7 @@ export default function WorkerProfilePage({ params }: WorkerPageProps) {
                 <div className="flex items-center gap-3 mt-2 text-xs font-semibold text-gray-500">
                   <span className="flex items-center gap-1 text-amber-500 bg-amber-50 px-2.5 py-0.5 rounded-full">
                     <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-                    {worker.rating ? worker.rating.toFixed(1) : "4.8"} Rating
+                    {typeof worker.rating === "number" && worker.rating >= 1 && worker.rating <= 5 ? `${worker.rating.toFixed(1)} Rating` : "No reviews yet"}
                   </span>
                   <span className="flex items-center gap-1">
                     <MapPin className="h-3.5 w-3.5 text-gray-400" />
@@ -192,7 +186,7 @@ export default function WorkerProfilePage({ params }: WorkerPageProps) {
               </span>
             </div>
             <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-white/60">
-              {worker.startTime || "9:00 AM"} – {worker.endTime || "6:00 PM"}
+              {worker.startTime && worker.endTime ? `${worker.startTime} – ${worker.endTime}` : "Contact to confirm hours"}
             </span>
           </div>
 
@@ -201,7 +195,7 @@ export default function WorkerProfilePage({ params }: WorkerPageProps) {
             <div className="bg-gray-50 rounded-2xl p-4 text-center">
               <div className="text-xs text-gray-500 font-semibold">Experience</div>
               <div className="text-xl font-black text-gray-900 mt-1">
-                {displayExperience} Years
+                {displayExperience}
               </div>
             </div>
             <div className="bg-gray-50 rounded-2xl p-4 text-center">
@@ -219,7 +213,7 @@ export default function WorkerProfilePage({ params }: WorkerPageProps) {
             <div className="bg-gray-50 rounded-2xl p-4 text-center">
               <div className="text-xs text-gray-500 font-semibold">Est. Rate</div>
               <div className="text-xl font-black text-brand-600 mt-1">
-                ₹{worker.hourlyRate || 299} / hr
+                {typeof worker.hourlyRate === "number" && worker.hourlyRate > 0 ? `₹${worker.hourlyRate} / hr` : "Contact for quote"}
               </div>
             </div>
           </div>
@@ -229,46 +223,43 @@ export default function WorkerProfilePage({ params }: WorkerPageProps) {
             <h3 className="font-bold text-gray-900 text-lg">About Professional</h3>
             <p className="text-gray-600 text-sm leading-relaxed">
               {worker.bio ||
-                `${worker.name} is a dedicated and verified ${worker.category} providing prompt, honest, and high-quality services in ${worker.location}.`}
+                `${worker.name} offers ${worker.category.toLowerCase()} services in ${worker.location}. Contact directly to discuss the work and confirm availability.`}
             </p>
           </div>
 
-          {/* Verification Badges */}
-          <div className="space-y-3 pt-2">
-            <h3 className="font-bold text-gray-900 text-sm">Verified Credentials</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-              <div className="flex items-center gap-2 p-3 bg-purple-50/60 rounded-xl text-brand-900 border border-purple-100">
-                <CheckCircle2 className="h-4 w-4 text-brand-600" />
-                <span>Phone Identity Verified</span>
-              </div>
-              <div className="flex items-center gap-2 p-3 bg-purple-50/60 rounded-xl text-brand-900 border border-purple-100">
-                <CheckCircle2 className="h-4 w-4 text-brand-600" />
-                <span>Local Address Listed</span>
-              </div>
-              <div className="flex items-center gap-2 p-3 bg-purple-50/60 rounded-xl text-brand-900 border border-purple-100">
-                <CheckCircle2 className="h-4 w-4 text-brand-600" />
-                <span>0% Commission Guarantee</span>
-              </div>
+          {/* Verification status is displayed only when the directory record confirms it. */}
+          {worker.isVerified && (
+            <div className="flex items-center gap-2 p-3 bg-purple-50/60 rounded-xl text-brand-900 border border-purple-100">
+              <ShieldCheck className="h-4 w-4 text-brand-600" />
+              <span className="text-sm font-semibold">Profile verified by SkilledBoys</span>
             </div>
-          </div>
+          )}
 
-          {/* Contact Action Bar */}
+          {/* Contact actions are shown only when a valid phone number exists. */}
           <div className="pt-6 border-t border-gray-100 flex flex-col sm:flex-row items-center gap-3">
-            <a
-              href={`tel:${phoneNumber}`}
-              className="w-full sm:flex-1 py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base text-center shadow-lg shadow-emerald-600/20 transition flex items-center justify-center gap-2"
-            >
-              <Phone className="h-5 w-5" />
-              <span>Call Professional Now ({phoneNumber})</span>
-            </a>
-            <a
-              href={`https://wa.me/91${phoneNumber.replace(/\D/g, "")}`}
-              target="_blank"
-              rel="noreferrer"
-              className="w-full sm:w-auto px-6 py-4 rounded-2xl bg-gray-900 hover:bg-gray-800 text-white font-bold text-sm text-center transition"
-            >
-              WhatsApp
-            </a>
+            {phoneNumber ? (
+              <>
+                <a
+                  href={`tel:${phoneNumber}`}
+                  className="w-full sm:flex-1 py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base text-center shadow-lg shadow-emerald-600/20 transition flex items-center justify-center gap-2"
+                >
+                  <Phone className="h-5 w-5" />
+                  <span>Call Professional Now ({phoneNumber})</span>
+                </a>
+                <a
+                  href={`https://wa.me/${phoneNumber.replace(/\D/g, "").startsWith("91") ? phoneNumber.replace(/\D/g, "") : `91${phoneNumber.replace(/\D/g, "")}`}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="w-full sm:w-auto px-6 py-4 rounded-2xl bg-gray-900 hover:bg-gray-800 text-white font-bold text-sm text-center transition"
+                >
+                  WhatsApp
+                </a>
+              </>
+            ) : (
+              <p className="text-sm text-gray-500">
+                Contact details are not available for this profile yet.
+              </p>
+            )}
           </div>
 
         </div>

@@ -1,34 +1,20 @@
 import { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/seo";
 
 export default function robots(): MetadataRoute.Robots {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://skilledboys.com";
-
   return {
-    rules: [
-      {
-        userAgent: "*",
-        allow: "/",
-        disallow: [
-          "/admin",
-          "/admin/*",
-          "/worker-dashboard",
-          "/worker-dashboard/*",
-          "/api/*",
-        ],
-      },
-      {
-        userAgent: "Googlebot",
-        allow: "/",
-        disallow: [
-          "/admin",
-          "/admin/*",
-          "/worker-dashboard",
-          "/worker-dashboard/*",
-          "/api/*",
-        ],
-      },
-    ],
-    sitemap: `${siteUrl}/sitemap.xml`,
-    host: siteUrl,
+    rules: {
+      userAgent: "*",
+      allow: "/",
+      disallow: [
+        "/admin",
+        "/admin/*",
+        "/worker-dashboard",
+        "/worker-dashboard/*",
+        "/api/",
+        "/api/*",
+      ],
+    },
+    sitemap: `${SITE_URL}/sitemap.xml`,
   };
 }

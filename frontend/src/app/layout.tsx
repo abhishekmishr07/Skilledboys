@@ -16,11 +16,11 @@ import {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "SkilledBoys: Verified Home Services & Local Experts in Delhi NCR",
+    default: "SkilledBoys | Local Home Services & Professionals in Delhi NCR",
     template: "%s | SkilledBoys",
   },
   description:
-    "Hire verified electricians, plumbers, carpenters, cooks & cleaners across Delhi NCR. Call or WhatsApp local technicians directly with 0% commission & fair rates.",
+    "Find local electricians, plumbers, carpenters, cooks and cleaners across Delhi NCR. Browse professional profiles and connect directly with zero platform commission.",
   keywords: [
     "electrician near me",
     "plumber near me",
@@ -61,9 +61,9 @@ export const metadata: Metadata = {
     apple: "/images/skilledboyslogo1.png",
   },
   openGraph: {
-    title: "SkilledBoys: Verified Home Services & Local Experts in Delhi NCR",
+    title: "SkilledBoys | Local Home Services & Professionals in Delhi NCR",
     description:
-      "Hire verified electricians, plumbers, carpenters, cooks & cleaners across Delhi NCR. Call or WhatsApp local technicians directly with 0% commission & fair rates.",
+      "Find local electricians, plumbers, carpenters, cooks and cleaners across Delhi NCR. Browse professional profiles and connect directly with zero platform commission.",
     url: SITE_URL,
     siteName: SITE_NAME,
     locale: "en_IN",
@@ -73,7 +73,7 @@ export const metadata: Metadata = {
         url: DEFAULT_OG_IMAGE,
         width: 1200,
         height: 630,
-        alt: "SkilledBoys - Verified Home Services & Local Experts in Delhi NCR",
+        alt: "SkilledBoys - Local Home Services & Professionals in Delhi NCR",
       },
     ],
   },
@@ -81,7 +81,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "SkilledBoys: Verified Home Services & Local Experts in Delhi NCR",
     description:
-      "Hire verified electricians, plumbers, carpenters, cooks & cleaners across Delhi NCR. Call or WhatsApp local technicians directly with 0% commission & fair rates.",
+      "Find local electricians, plumbers, carpenters, cooks and cleaners across Delhi NCR. Browse professional profiles and connect directly with zero platform commission.",
     images: [DEFAULT_OG_IMAGE],
     creator: "@skilledboys",
   },
@@ -102,16 +102,12 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
-        <meta
-          name="google-site-verification"
-          content="o_w-T53iexp3HdaruFazxzNJXw6TOJe2ZFd9wNUG6Oo"
-        />
         {/* Organization Schema */}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(orgSchema) }}
         />
-        {/* WebSite & SearchAction Schema */}
+        {/* WebSite Schema */}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(webSiteSchema) }}

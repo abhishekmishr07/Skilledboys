@@ -18,16 +18,21 @@ export async function generateMetadata({
   const { id } = await params;
 
   try {
-    const res = await fetch("https://skilledboys.onrender.com/api/workers", {
+    const res = await fetch(`https://skilledboys.onrender.com/api/workers/${encodeURIComponent(id)}`, {
       next: { revalidate: 300 },
     });
     if (res.ok) {
-      const workers = await res.json();
-      if (Array.isArray(workers)) {
-        const worker = workers.find((w) => w._id === id || w.id === id);
-        if (worker) {
-          const title = `${worker.name} – Verified ${worker.category} in ${worker.location}`;
-          const description = `Hire ${worker.name}, a trusted ${worker.category} in ${worker.location}. ${worker.experience || "Experienced"} with a ${worker.rating || "4.8"} rating. Call or WhatsApp directly with 0% commission.`;
+      const worker = await res.json();
+      if (worker && worker.isActive !== false) {
+          const verificationLabel = worker.isVerified ? "Verified " : "";
+          const title = `${worker.name} – ${verificationLabel}${worker.category} in ${worker.location}`;
+          const experienceText = typeof worker.experience === "number" && worker.experience > 0
+            ? `${worker.experience} years of experience. `
+            : "";
+          const ratingText = typeof worker.rating === "number" && worker.rating >= 1 && worker.rating <= 5
+            ? `Rated ${worker.rating.toFixed(1)} out of 5. `
+            : "";
+          const description = `View ${worker.name}'s ${worker.category} profile in ${worker.location}. ${experienceText}${ratingText}Contact the professional directly through SkilledBoys to confirm service details and availability.`;
           const url = `${SITE_URL}/workers/${id}`;
 
           return {
@@ -60,7 +65,6 @@ export async function generateMetadata({
               ],
             },
           };
-        }
       }
     }
   } catch (err) {
@@ -68,9 +72,9 @@ export async function generateMetadata({
   }
 
   return {
-    title: "Worker Profile | Verified Local Professional | SkilledBoys",
-    description:
-      "Connect directly with verified local tradespeople, technicians, cooks, and cleaners in Delhi NCR with zero commission on SkilledBoys.",
+    title: "Worker Profile | SkilledBoys",
+    description: "View local professional profiles on SkilledBoys.",
+    robots: { index: false, follow: true },
     alternates: {
       canonical: `${SITE_URL}/workers/${id}`,
     },
@@ -90,19 +94,18 @@ export default async function WorkerProfileLayout({
   ]);
 
   try {
-    const res = await fetch("https://skilledboys.onrender.com/api/workers", {
+    const res = await fetch(`https://skilledboys.onrender.com/api/workers/${encodeURIComponent(id)}`, {
       next: { revalidate: 300 },
     });
     if (res.ok) {
-      const workers = await res.json();
-      if (Array.isArray(workers)) {
-        const worker = workers.find((w) => w._id === id || w.id === id);
-        if (worker) {
+      const worker = await res.json();
+      if (worker) {
           workerSchema = generateWorkerSchema({
             name: worker.name,
             category: worker.category,
             location: worker.location,
             rating: worker.rating,
+            ratingCount: worker.ratingCount,
             experience: worker.experience,
             phone: worker.phone || worker.number,
             id,
@@ -114,7 +117,6 @@ export default async function WorkerProfileLayout({
             { name: `${worker.category} in ${worker.location}`, url: `/find-workers?category=${encodeURIComponent(worker.category)}&location=${encodeURIComponent(worker.location)}` },
             { name: worker.name, url: `/workers/${id}` },
           ]);
-        }
       }
     }
   } catch (e) {
