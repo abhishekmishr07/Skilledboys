@@ -688,6 +688,36 @@ app.put("/api/workers/status/:id", authMiddleware, async (req, res) => {
   }
 });
 
+// Public worker lookup by ID. Avoid loading the entire directory for profile pages.
+app.get("/api/workers/:id", async (req, res) => {
+  try {
+    const workerId = String(req.params.id || "").trim();
+    if (!workerId) {
+      return res.status(400).json({ success: false, message: "Worker ID is required" });
+    }
+
+    let worker = null;
+    if (isDbConnected) {
+      // Invalid MongoDB IDs are expected for legacy/deleted profile URLs; return 404, not 500.
+      if (!mongoose.Types.ObjectId.isValid(workerId)) {
+        return res.status(404).json({ success: false, message: "Worker not found" });
+      }
+      worker = await Worker.findById(workerId).select("-password");
+    } else {
+      worker = memoryWorkers.find((item) => String(item._id) === workerId) || null;
+    }
+
+    if (!worker || worker.isActive === false) {
+      return res.status(404).json({ success: false, message: "Worker not found" });
+    }
+
+    return res.json(worker);
+  } catch (err) {
+    console.error("Public worker lookup error:", err);
+    return res.status(500).json({ success: false, message: "Server error fetching worker profile" });
+  }
+});
+
 // Update Worker Profile
 app.put("/api/workers/:id", authMiddleware, async (req, res) => {
   try {
