@@ -33,6 +33,7 @@ const POPULAR_CITIES = [
 ];
 
 export default function FindWorkersPage() {
+  const searchParams = useSearchParams();
   const [category, setCategory] = useState("");
   const [location, setLocation] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
@@ -61,6 +62,11 @@ export default function FindWorkersPage() {
   useEffect(() => {
     loadWorkers();
   }, [loadWorkers]);
+
+  useEffect(() => {
+    setCategory(searchParams.get("category") || "");
+    setLocation(searchParams.get("location") || "");
+  }, [searchParams]);
 
   // Instant reactive client-side filter
   const filteredWorkers = useMemo(() => {
@@ -221,7 +227,7 @@ export default function FindWorkersPage() {
             {category || "All"} Professionals {location ? `in ${location}` : ""}
           </h2>
           <span className="text-xs font-semibold px-3 py-1 rounded-full bg-purple-100 text-brand-700">
-            {loading ? "Searching..." : `${filteredWorkers.length} verified found`}
+            {loading ? "Searching..." : `${filteredWorkers.length} professionals found`}
           </span>
         </div>
 
@@ -248,7 +254,7 @@ export default function FindWorkersPage() {
             </div>
             <h3 className="text-xl font-bold text-gray-900 mb-2">No Workers Found</h3>
             <p className="text-sm text-gray-500 mb-6 leading-relaxed">
-              We couldn&apos;t find any verified professionals matching your current search criteria. Try choosing a different location or clearing filters.
+              We couldn&apos;t find professionals matching your current search. Try another location or clear the filters.
             </p>
             <Button onClick={handleReset} variant="outline">
               Clear All Filters
