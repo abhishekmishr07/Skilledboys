@@ -711,7 +711,10 @@ app.get("/api/workers/:id", async (req, res) => {
       return res.status(404).json({ success: false, message: "Worker not found" });
     }
 
-    return res.json(worker);
+    // Never expose authentication credentials from either MongoDB or memory fallback records.
+    const publicWorker = typeof worker.toObject === "function" ? worker.toObject() : { ...worker };
+    delete publicWorker.password;
+    return res.json(publicWorker);
   } catch (err) {
     console.error("Public worker lookup error:", err);
     return res.status(500).json({ success: false, message: "Server error fetching worker profile" });
